@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Warehouse Dewatering — Kartu Stok & Master Inventory</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --dark: #0f172a;
+      --dark-2: #1e293b;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-soft: #fffbeb;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --sky: #0284c7;
+      --sky-soft: #f0f9ff;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    /* SCROLL ALAMI ANDROID: MULUS & TIDAK MACET */
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      padding-bottom: 84px;
+    }
+
+    @media (min-width: 768px) {
+      html, body { padding-bottom: 32px; }
+    }
+
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+
+    /* HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--dark);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.18);
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 10px 14px; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--amber); color: var(--dark);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+
+    .status-group { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    @media (min-width: 640px) { .status-group { flex-direction: row; align-items: center; } }
+
+    .pill-status {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; border: 1px solid transparent; cursor: pointer;
+    }
+    .pill-live { background: rgba(16,185,129,0.18); color: #6ee7b7; border-color: rgba(16,185,129,0.35); }
+    .pill-net { background: var(--dark-2); color: #cbd5e1; border-color: #334155; }
+    .pill-offline { background: var(--amber); color: var(--dark); border-color: #fbbf24; }
+    .dot-pulse { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+
+    /* DESKTOP NAV */
+    .desk-nav { display: none; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #1e293b; }
+    @media (min-width: 768px) { .desk-nav { display: flex; } }
+    .desk-tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      border: none; cursor: pointer; background: transparent; color: #cbd5e1;
+    }
+    .desk-tab.active { background: var(--amber); color: var(--dark); }
+    .badge-count {
+      padding: 1px 7px; border-radius: 999px; font-size: 11px;
+      background: #334155; color: #f8fafc;
+    }
+    .desk-tab.active .badge-count { background: rgba(15,23,42,0.15); color: var(--dark); }
+
+    /* OFFLINE BANNER */
+    .offline-banner {
+      background: var(--amber-dark); color: #fff; font-size: 12px; font-weight: 600;
+      padding: 7px 12px; text-align: center;
+    }
+
+    /* MAIN CARD */
+    .main-wrap { max-width: 960px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card); border-radius: 16px; border: 1px solid var(--border-light);
+      padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 14px;
+    }
+    @media (min-width: 640px) { .card { padding: 22px; } }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border-light);
+    }
+    .card-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .card-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* LABELS & INPUTS */
+    .sec-label {
+      display: block; font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.04em; color: #334155; margin-bottom: 7px;
+    }
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .req { color: var(--rose); }
+
+    .input, .select {
+      width: 100%; padding: 10px 12px; background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--text);
+      font-family: inherit; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245,158,11,0.18); }
+
+    /* STEP 1: MUTASI GRID */
+    .mutasi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px; }
+    @media (min-width: 640px) { .mutasi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .mutasi-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 11px 8px; border-radius: 12px; border: 2px solid var(--border-light);
+      background: #f8fafc; color: #475569; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .mutasi-btn.active-MASUK { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .mutasi-btn.active-KELUAR { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .mutasi-btn.active-RETUR { background: var(--sky); border-color: var(--sky); color: #fff; }
+    .mutasi-btn.active-ADJUSTMENT { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+    /* STEP 2: HEADER BOX */
+    .header-box {
+      border-radius: 14px; border: 1px solid #a7f3d0; background: var(--emerald-soft);
+      padding: 14px; margin-bottom: 18px;
+    }
+    .header-box.mode-keluar { border-color: #fde68a; background: var(--amber-soft); }
+    .header-box.mode-other { border-color: var(--border); background: #f1f5f9; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    /* MINI ACTION BUTTONS */
+    .btn-mini {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 7px; font-size: 11px; font-weight: 800;
+      border: none; cursor: pointer;
+    }
+    .btn-mini-dark { background: var(--dark); color: #fbbf24; }
+    .btn-mini-emerald { background: #065f46; color: #fff; }
+
+    /* COMBOBOX DROPDOWN */
+    .combobox-wrap { position: relative; }
+    .input-icon-left { padding-left: 34px; padding-right: 32px; }
+    .icon-left { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none; }
+    .btn-clear {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: #64748b; font-size: 16px; font-weight: 700; padding: 4px 6px; cursor: pointer;
+    }
+    .dropdown-menu {
+      position: absolute; z-index: 40; left: 0; right: 0; margin-top: 5px;
+      max-height: 240px; overflow-y: auto; background: #fff; border-radius: 12px;
+      border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(15,23,42,0.16);
+    }
+    .dropdown-item {
+      width: 100%; text-align: left; padding: 10px 12px; background: #fff;
+      border: none; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .dropdown-item:active, .dropdown-item:hover { background: #fffbeb; }
+
+    /* STEP 3: ITEM CARDS */
+    .item-card {
+      background: #f8fafc; border: 1px solid var(--border-light); border-radius: 14px;
+      padding: 13px; margin-bottom: 12px;
+    }
+    .item-card-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border-light);
+    }
+    .item-num-badge {
+      background: var(--dark); color: #fbbf24; font-family: var(--font-mono);
+      font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+    }
+    .stock-pill { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .st-AMAN { background: #d1fae5; color: #065f46; }
+    .st-REORDER { background: #fef3c7; color: #92400e; }
+    .st-HABIS { background: #ffe4e6; color: #9f1239; }
+    .st-OVER { background: #e0f2fe; color: #075985; }
+
+    .info-strip {
+      background: #fff; border: 1px solid var(--border-light); border-radius: 9px;
+      padding: 7px 10px; font-size: 11px; color: #475569; margin: 8px 0;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px;
+    }
+
+    /* STEPPER QTY */
+    .qty-row { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 40px; height: 40px; border-radius: 10px; border: none;
+      background: #e2e8f0; color: var(--dark); font-size: 18px; font-weight: 800;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .qty-btn:active { background: #cbd5e1; }
+    .qty-input-wrap { position: relative; flex: 1; }
+    .qty-input {
+      width: 100%; height: 40px; text-align: center; padding: 0 54px 0 10px;
+      border: 1px solid var(--border); border-radius: 10px; font-family: var(--font-mono);
+      font-size: 15px; font-weight: 800; background: #fff;
+    }
+    .uom-tag {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: #f1f5f9; color: #334155; font-family: var(--font-mono);
+      font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+    }
+
+    /* BUTTONS */
+    .btn-add-row {
+      width: 100%; padding: 12px; border-radius: 12px; border: 2px dashed var(--border);
+      background: #fff; color: #334155; font-size: 13px; font-weight: 800; cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .btn-submit {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      background: var(--amber); color: var(--dark); font-size: 15px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(245,158,11,0.28);
+    }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* KPI & MASTER LIST */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-card { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 11px 13px; }
+    .kpi-label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 800; font-family: var(--font-mono); margin-top: 2px; }
+
+    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-top: 10px; }
+    .filter-pill {
+      padding: 6px 12px; border-radius: 9px; border: none; font-size: 11px; font-weight: 800;
+      background: #f1f5f9; color: #475569; cursor: pointer; white-space: nowrap;
+    }
+    .filter-pill.active { background: var(--dark); color: #fff; }
+
+    .master-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 768px) { .master-grid { grid-template-columns: 1fr 1fr; } }
+
+    /* BOTTOM NAV MOBILE */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+      background: #fff; border-top: 1px solid var(--border-light);
+      display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+    @media (min-width: 768px) { .bottom-nav { display: none; } }
+    .mob-tab {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 4px; border-radius: 10px; border: none; background: transparent;
+      color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .mob-tab.active { background: var(--amber-soft); color: var(--amber-dark); font-weight: 800; }
+    .mob-badge {
+      position: absolute; top: 3px; right: 18%; font-size: 9px; font-weight: 800;
+      padding: 1px 5px; border-radius: 999px; background: var(--dark); color: #fff;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,0.65);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 480px; border-radius: 20px 20px 0 0;
+      overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    @media (min-width: 640px) { .modal-box { border-radius: 16px; } }
+    .modal-head {
+      background: var(--dark); color: #fff; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 16px 18px; max-height: 78vh; overflow-y: auto; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-light); }
+    .btn-cancel { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; }
+    .btn-save { flex: 2; padding: 10px 14px; border-radius: 10px; border: none; background: var(--amber); color: var(--dark); font-weight: 800; cursor: pointer; }
+
+    /* TOAST */
+    .toast-wrap {
+      position: fixed; top: 68px; left: 12px; right: 12px; z-index: 60;
+      pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    .toast {
+      pointer-events: auto; max-width: 400px; width: 100%; padding: 12px 14px;
+      border-radius: 12px; color: #fff; font-size: 13px; font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); border-left: 4px solid #10b981; background: var(--dark);
+    }
+    .toast.warning { background: var(--amber-dark); border-left-color: #fde68a; }
+    .toast.error { background: #be123c; border-left-color: #fda4af; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"/><path d="M6 18h12"/><path d="M6 14h12"/><rect width="12" height="12" x="6" y="10"/></svg>
+          </div>
+          <div>
+            <div class="brand-title">WAREHOUSE DEWATERING</div>
+            <div class="brand-sub">Kartu Stok & Master Inventory</div>
+          </div>
+        </div>
+
+        <div class="status-group">
+          <button onclick="loadDataFromServer(true)" id="btn-live-sync" type="button" class="pill-status pill-live">
+            <span class="dot-pulse"></span>
+            <span id="live-label">Live GSheet</span>
+          </button>
+          <button onclick="syncOfflineQueue()" id="btn-offline-status" type="button" class="pill-status pill-net">
+            <span id="network-label">Online • Queue (0)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- DESKTOP TABS -->
+      <nav class="desk-nav">
+        <button onclick="switchTab('input')" id="desk-tab-input" class="desk-tab active">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+          Kartu Stok (Input)
+        </button>
+        <button onclick="switchTab('master')" id="desk-tab-master" class="desk-tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          Master Inventory <span id="desk-master-badge" class="badge-count">0</span>
+        </button>
+        <button onclick="switchTab('riwayat')" id="desk-tab-riwayat" class="desk-tab">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          Riwayat Transaksi <span id="desk-riwayat-badge" class="badge-count">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- OFFLINE BANNER -->
+  <div id="offline-banner" class="offline-banner hidden">
+    <span>Koneksi terputus / ada antrean tertunda. </span>
+    <button onclick="syncOfflineQueue()" style="text-decoration:underline;font-weight:800;background:none;border:none;color:#fff;cursor:pointer;">
+      Kirim Antrean Sekarang
+    </button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-wrap">
+
+    <!-- TAB 1: FORM TRANSAKSI KARTU STOK -->
+    <section id="view-input">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/></svg>
+              Form Transaksi Kartu Stok
+            </div>
+            <div class="card-desc">Pilih jenis mutasi, isi header transaksi, lalu tambahkan 1 atau lebih item.</div>
+          </div>
+          <span class="mono" style="font-size:11px;font-weight:700;background:#f1f5f9;padding:4px 8px;border-radius:7px;" id="today-display">-</span>
+        </div>
+
+        <form id="stock-card-form" onsubmit="handleStockSubmit(event)">
+          <!-- STEP 1: JENIS MUTASI -->
+          <label class="sec-label">1. JENIS MUTASI <span class="req">*</span></label>
+          <div class="mutasi-grid">
+            <button type="button" onclick="setMutasiType('MASUK')" id="btn-mutasi-MASUK" class="mutasi-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
+              <span>MASUK (IN)</span>
+            </button>
+            <button type="button" onclick="setMutasiType('KELUAR')" id="btn-mutasi-KELUAR" class="mutasi-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3"/><path d="m6 11 6-6 6 6"/><path d="M19 21H5"/></svg>
+              <span>KELUAR (OUT)</span>
+            </button>
+            <button type="button" onclick="setMutasiType('RETUR')" id="btn-mutasi-RETUR" class="mutasi-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+              <span>RETUR</span>
+            </button>
+            <button type="button" onclick="setMutasiType('ADJUSTMENT')" id="btn-mutasi-ADJUSTMENT" class="mutasi-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>
+              <span>ADJUSTMENT</span>
+            </button>
+          </div>
+
+          <!-- STEP 2: HEADER TRANSAKSI -->
+          <div id="header-info-box" class="header-box">
+            <div id="header-box-title" class="sec-label" style="color:#065f46;margin-bottom:10px;">
+              2. INFORMASI PO & SUPPLIER (BERLAKU UNTUK SEMUA ITEM DI BAWAH)
+            </div>
+
+            <div class="grid-2" style="margin-bottom:12px;">
+              <div>
+                <label for="input-tanggal" class="field-label">Tanggal Transaksi <span class="req">*</span></label>
+                <input type="date" id="input-tanggal" required class="input" />
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <label for="input-project" class="field-label" style="margin:0;">Area / Project <span class="req">*</span></label>
+                  <button type="button" onclick="openProjectModal()" class="btn-mini btn-mini-dark">+ Project</button>
+                </div>
+                <select id="input-project" required class="select"></select>
+              </div>
+            </div>
+
+            <!-- HEADER MASUK -->
+            <div id="header-masuk-fields" class="grid-2">
+              <div>
+                <label for="input-po" class="field-label">Nomor PO <span class="req">*</span></label>
+                <input type="text" id="input-po" placeholder="Contoh: PO-2026-045" class="input mono" />
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <label for="vendor-search-input" class="field-label" style="margin:0;">Supplier / Vendor <span class="req">*</span></label>
+                  <button type="button" onclick="openVendorModal()" class="btn-mini btn-mini-emerald">+ Vendor</button>
+                </div>
+
+                <div class="combobox-wrap" id="vendor-combobox-wrapper">
+                  <span class="icon-left">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  </span>
+                  <input type="text" id="vendor-search-input" autocomplete="off"
+                    placeholder="Pilih vendor dari database..."
+                    onfocus="openVendorDropdown()"
+                    oninput="filterVendorDropdown(this.value)"
+                    class="input input-icon-left" />
+                  <button type="button" id="btn-clear-vendor" onclick="clearSelectedVendor()" class="btn-clear hidden">×</button>
+                  <div id="vendor-dropdown-menu" class="dropdown-menu item-dropdown-menu hidden"></div>
+                </div>
+                <p id="vendor-selected-hint" class="hidden" style="font-size:11px;color:#047857;font-weight:700;margin-top:4px;">
+                  ✓ Vendor tervalidasi di Master Database
+                </p>
+              </div>
+            </div>
+
+            <!-- HEADER KELUAR / RETUR / ADJUSTMENT -->
+            <div id="header-keluar-fields" class="hidden">
+              <label for="input-requester" id="label-requester" class="field-label">
+                Diminta Oleh / Pengambil Barang <span class="req">*</span>
+              </label>
+              <input type="text" id="input-requester" list="requester-suggestions" placeholder="Ketik atau pilih nama pengambil barang..." class="input" />
+              <datalist id="requester-suggestions">
+                <option value="Santoso">
+                <option value="Ahidurahman">
+                <option value="Asroni">
+              </datalist>
+            </div>
+          </div>
+
+          <!-- STEP 3: MULTI-ITEM LIST -->
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <div>
+              <div class="sec-label" style="margin:0;">3. DAFTAR BARANG / SPARE PART <span class="req">*</span></div>
+              <div style="font-size:11px;color:var(--muted);">Bisa input beberapa item sekaligus untuk PO / pengambilan yang sama.</div>
+            </div>
+            <button type="button" onclick="openNewItemModal(null)" class="btn-mini btn-mini-dark" style="padding:7px 11px;font-size:12px;">
+              + Item Master Baru
+            </button>
+          </div>
+
+          <!-- CONTAINER BARIS-BARIS ITEM -->
+          <div id="items-repeater-container"></div>
+
+          <button type="button" onclick="addItemRow()" class="btn-add-row" style="display:flex;align-items:center;justify-content:center;gap:6px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+            Tambah Baris Part / Item Lainnya
+          </button>
+
+          <button type="submit" id="btn-submit-transaksi" class="btn-submit" style="display:flex;align-items:center;justify-content:center;gap:8px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            <span id="submit-btn-label">Simpan Transaksi (1 Item)</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: MASTER INVENTORY -->
+    <section id="view-master" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Item</div>
+          <div id="kpi-total" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-card" style="border-color:#a7f3d0;">
+          <div class="kpi-label" style="color:#059669;">Stok Aman</div>
+          <div id="kpi-aman" class="kpi-val" style="color:#047857;">0</div>
+        </div>
+        <div class="kpi-card" style="border-color:#fde68a;">
+          <div class="kpi-label" style="color:#d97706;">Perlu Reorder</div>
+          <div id="kpi-reorder" class="kpi-val" style="color:#d97706;">0</div>
+        </div>
+        <div class="kpi-card" style="border-color:#fecdd3;">
+          <div class="kpi-label" style="color:#e11d48;">Stok Habis</div>
+          <div id="kpi-habis" class="kpi-val" style="color:#e11d48;">0</div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:14px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="master-search-input" oninput="renderMasterInventory()"
+            placeholder="Cari Kode, Nama Barang, SN, No. PO, atau Supplier..."
+            class="input" style="flex:1;min-width:200px;" />
+          <button type="button" onclick="openNewItemModal(null)" class="btn-mini btn-mini-dark" style="padding:10px 14px;font-size:13px;">
+            + Item Baru
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <button type="button" onclick="setMasterFilter('ALL')" id="filter-pill-ALL" class="filter-pill master-filter-pill active">Semua</button>
+          <button type="button" onclick="setMasterFilter('HABIS')" id="filter-pill-HABIS" class="filter-pill master-filter-pill">HABIS</button>
+          <button type="button" onclick="setMasterFilter('REORDER')" id="filter-pill-REORDER" class="filter-pill master-filter-pill">REORDER</button>
+          <button type="button" onclick="setMasterFilter('AMAN')" id="filter-pill-AMAN" class="filter-pill master-filter-pill">AMAN</button>
+          <button type="button" onclick="setMasterFilter('OVER STOCK')" id="filter-pill-OVER STOCK" class="filter-pill master-filter-pill">OVER STOCK</button>
+        </div>
+      </div>
+
+      <div id="master-list-container" class="master-grid"></div>
+    </section>
+
+    <!-- TAB 3: RIWAYAT TRANSAKSI -->
+    <section id="view-riwayat" class="hidden">
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap;">
+          <div>
+            <div class="card-title">Riwayat Transaksi Kartu Stok</div>
+            <div class="card-desc">Log mutasi masuk, keluar, retur, dan opname.</div>
+          </div>
+          <div class="filter-row" style="margin:0;">
+            <button type="button" onclick="setRiwayatFilter('ALL')" id="riw-pill-ALL" class="filter-pill riw-filter-pill active">Semua</button>
+            <button type="button" onclick="setRiwayatFilter('MASUK')" id="riw-pill-MASUK" class="filter-pill riw-filter-pill">MASUK</button>
+            <button type="button" onclick="setRiwayatFilter('KELUAR')" id="riw-pill-KELUAR" class="filter-pill riw-filter-pill">KELUAR</button>
+            <button type="button" onclick="setRiwayatFilter('RETUR')" id="riw-pill-RETUR" class="filter-pill riw-filter-pill">RETUR</button>
+            <button type="button" onclick="setRiwayatFilter('ADJUSTMENT')" id="riw-pill-ADJUSTMENT" class="filter-pill riw-filter-pill">OPNAME</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <input type="text" id="riwayat-search-input" oninput="renderRiwayat()"
+            placeholder="Cari No. PO, Part, Vendor, atau Pengambil..." class="input" />
+          <select id="riwayat-project-filter" onchange="renderRiwayat()" class="select">
+            <option value="ALL">Semua Area / Project</option>
+          </select>
+        </div>
+
+        <div id="riwayat-list-container"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button onclick="switchTab('input')" id="mob-tab-input" class="mob-tab active">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+      <span>Kartu Stok</span>
+    </button>
+    <button onclick="switchTab('master')" id="mob-tab-master" class="mob-tab">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      <span>Master Data</span>
+      <span id="mob-master-badge" class="mob-badge">0</span>
+    </button>
+    <button onclick="switchTab('riwayat')" id="mob-tab-riwayat" class="mob-tab">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      <span>Riwayat</span>
+      <span id="mob-riwayat-badge" class="mob-badge">0</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: TAMBAH ITEM BARU -->
+  <div id="modal-new-item" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:15px;font-weight:800;">Tambah Item Master Baru</div>
+          <div style="font-size:11px;color:#94a3b8;">Otomatis tersimpan ke GSheet & langsung dipilih.</div>
+        </div>
+        <button type="button" onclick="closeNewItemModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+      </div>
+      <form onsubmit="handleCreateNewItem(event)" class="modal-body">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">Item Number</label>
+            <input type="text" id="new-code" readonly class="input mono" style="background:#f1f5f9;" />
+          </div>
+          <div>
+            <label class="field-label">Category / Unit Pompa <span class="req">*</span></label>
+            <input type="text" id="new-category" list="cat-suggestions" required placeholder="Pilih atau ketik kategori baru..." class="input" autocomplete="off" />
+            <datalist id="cat-suggestions"></datalist>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Part Name / Deskripsi Barang <span class="req">*</span></label>
+          <input type="text" id="new-name" required placeholder="Contoh: KSB, Mechanical Seal Cartridge 120mm" class="input" />
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label">Serial / Part Number</label>
+            <input type="text" id="new-sn" placeholder="Contoh: PS05600991" class="input mono" />
+          </div>
+          <div>
+            <label class="field-label">Satuan (UoM) <span class="req">*</span></label>
+            <select id="new-uom" class="select">
+              <option value="pcs">pcs</option>
+              <option value="set">set</option>
+              <option value="Drum">Drum</option>
+              <option value="Liter">Liter</option>
+              <option value="Meter">Meter</option>
+              <option value="Roll">Roll</option>
+              <option value="Box">Box</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <div>
+            <label class="field-label">Stok Awal</label>
+            <input type="number" id="new-stok-awal" value="0" min="0" class="input mono" style="text-align:center;" />
+          </div>
+          <div>
+            <label class="field-label">Stok Min</label>
+            <input type="number" id="new-stok-min" value="1" min="0" class="input mono" style="text-align:center;" />
+          </div>
+          <div>
+            <label class="field-label">Stok Max</label>
+            <input type="number" id="new-stok-max" value="5" min="1" class="input mono" style="text-align:center;" />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" onclick="closeNewItemModal()" class="btn-cancel">Batal</button>
+          <button type="submit" id="btn-save-new-item" class="btn-save">Simpan & Pilih Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH PROJECT BARU -->
+  <div id="modal-new-project" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:15px;font-weight:800;">Tambah Area / Project Baru</div>
+          <div style="font-size:11px;color:#94a3b8;">Otomatis urut abjad & langsung dipilih.</div>
+        </div>
+        <button type="button" onclick="closeProjectModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+      </div>
+      <form onsubmit="handleCreateNewProject(event)" class="modal-body">
+        <label class="field-label">Nama Area / Project <span class="req">*</span></label>
+        <input type="text" id="new-project-name" required placeholder="Contoh: TUTUPAN-SOUTH" class="input" />
+        <div class="modal-actions">
+          <button type="button" onclick="closeProjectModal()" class="btn-cancel">Batal</button>
+          <button type="submit" id="btn-save-project" class="btn-save">Simpan & Pilih Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH VENDOR BARU -->
+  <div id="modal-new-vendor" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head" style="background:#064e3b;">
+        <div>
+          <div style="font-size:15px;font-weight:800;">Daftarkan Supplier / Vendor Baru</div>
+          <div style="font-size:11px;color:#a7f3d0;">Standarisasi penamaan vendor di database.</div>
+        </div>
+        <button type="button" onclick="closeVendorModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+      </div>
+      <form onsubmit="handleCreateNewVendor(event)" class="modal-body">
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Nama Resmi Perusahaan / Vendor <span class="req">*</span></label>
+          <input type="text" id="new-vendor-name" required placeholder="Contoh: CV Berkat Amira" class="input" />
+        </div>
+        <div>
+          <label class="field-label">Kategori / Spesialisasi</label>
+          <input type="text" id="new-vendor-category" placeholder="Contoh: Pump & Mechanical" class="input" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" onclick="closeVendorModal()" class="btn-cancel">Batal</button>
+          <button type="submit" id="btn-save-vendor" class="btn-save" style="background:#059669;color:#fff;">Simpan & Pilih Vendor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-container" class="toast-wrap"></div>
+
+  <script>
+    // =========================================================================
+    // WAJIB GANTI DENGAN URL WEB APP APPS SCRIPT ABANG (/exec)
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbxc7HTtyFUlNyRRoz8fHUCPis57Ir4XHlkKC2K2N6Xlt_dxSTf2de0sm7h6kRtpKmn0/exec";
+
+    const STORAGE_KEYS = { CACHE: 'wh_dewatering_cache_v4', QUEUE: 'wh_dewatering_offline_queue_v4' };
+
+    let projectList = ["ADMO", "Automation", "CT-Pipanisasi", "MACO", "PPA-AI", "SERA", "WORKSHOP"];
+    let vendorDatabase = [];
+    let masterInventory = [];
+    let stockTransactions = [];
+
+    let currentMutasiType = "MASUK";
+    let selectedVendorName = "";
+    let itemRows = [];
+    let rowCounter = 0;
+    let activeTargetRowForNewItem = null;
+    let masterFilterStatus = "ALL";
+    let riwayatFilterType = "ALL";
+
+    const formatRupiah = (num) => (!num || num === 0) ? "Rp 0" : "Rp " + Number(num).toLocaleString("id-ID");
+    const formatThousandsDots = (val) => {
+      if (val === "" || val === null || val === undefined) return "";
+      const d = String(val).replace(/\D/g, "");
+      return d ? Number(d).toLocaleString("id-ID") : "";
+    };
+
+    const getStockStatus = (item) => {
+      if (item.stock <= 0) return { label: "HABIS", cls: "st-HABIS" };
+      if (item.min && item.stock <= item.min) return { label: "REORDER", cls: "st-REORDER" };
+      if (item.max && item.max > 0 && item.stock > item.max) return { label: "OVER STOCK", cls: "st-OVER" };
+      return { label: "AMAN", cls: "st-AMAN" };
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const todayStr = new Date().toISOString().split("T")[0];
+      document.getElementById("input-tanggal").value = todayStr;
+      document.getElementById("today-display").textContent = todayStr;
+
+      // 1. Load instan dari Cache lokal HP (< 0.1 detik)
+      try {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.CACHE) || "null");
+        if (cached) {
+          masterInventory = cached.master || [];
+          stockTransactions = cached.transactions || [];
+          vendorDatabase = cached.vendors || [];
+          if (cached.projects && cached.projects.length > 0) projectList = cached.projects;
+        }
+      } catch (e) {}
+
+      renderProjectOptions();
+      renderCategoryOptions();
+      addItemRow(false);
+      setMutasiType("MASUK");
+      updateBadgesAndKPIs();
+      renderMasterInventory();
+      renderRiwayat();
+      updateNetworkStatusUI();
+
+      // 2. Sync diam-diam di latar belakang dari Google Sheets API
+      loadDataFromServer(false);
+      syncOfflineQueue();
+
+      window.addEventListener("online", () => { updateNetworkStatusUI(); syncOfflineQueue(); });
+      window.addEventListener("offline", updateNetworkStatusUI);
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".combobox-wrap")) {
+          document.querySelectorAll(".item-dropdown-menu").forEach((el) => el.classList.add("hidden"));
+        }
+      });
+    });
+
+    // Helper Fetch POST ke Apps Script (text/plain agar bebas CORS preflight)
+    async function apiPost(action, payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, payload })
+      });
+      return await res.json();
+    }
+
+    async function loadDataFromServer(showNotification = false) {
+      const liveLabel = document.getElementById("live-label");
+      if (liveLabel) liveLabel.textContent = "Syncing...";
+
+      if (API_URL.includes("GANTI_DENGAN_ID")) {
+        if (liveLabel) liveLabel.textContent = "Set API_URL";
+        if (showNotification) showToast("Silakan isi API_URL di dalam kode index.html terlebih dahulu.", "warning");
+        return;
+      }
+
+      try {
+        const res = await fetch(API_URL + "?t=" + Date.now());
+        const json = await res.json();
+        if (json.success && json.data) {
+          const d = json.data;
+          masterInventory = d.master || [];
+          stockTransactions = d.transactions || [];
+          vendorDatabase = d.vendors || [];
+          if (d.projects && d.projects.length > 0) projectList = d.projects;
+          try { localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify(d)); } catch (e) {}
+
+          renderProjectOptions();
+          renderCategoryOptions();
+          renderItemRows();
+          updateBadgesAndKPIs();
+          renderMasterInventory();
+          renderRiwayat();
+          if (liveLabel) liveLabel.textContent = "Live GSheet";
+          if (showNotification) showToast("Data berhasil disinkronkan dari Google Sheets!", "success");
+        } else {
+          throw new Error(json.message || "Respon server tidak valid");
+        }
+      } catch (err) {
+        if (liveLabel) liveLabel.textContent = "Offline Cache";
+        if (showNotification) showToast("Gagal sync: " + err.message, "error");
+      }
+    }
+
+    function renderProjectOptions(selectedValue = null) {
+      projectList.sort((a, b) => a.localeCompare(b, "id", { sensitivity: "base" }));
+      const selectEl = document.getElementById("input-project");
+      const currentVal = selectedValue || selectEl.value || projectList[0];
+
+      selectEl.innerHTML = projectList
+        .map((proj) => `<option value="${escapeHtml(proj)}" ${proj === currentVal ? "selected" : ""}>${escapeHtml(proj)}</option>`)
+        .join("");
+
+      const riwFilterEl = document.getElementById("riwayat-project-filter");
+      if (riwFilterEl) {
+        const prevRiw = riwFilterEl.value || "ALL";
+        riwFilterEl.innerHTML =
+          `<option value="ALL">Semua Area / Project</option>` +
+          projectList.map((proj) => `<option value="${escapeHtml(proj)}" ${proj === prevRiw ? "selected" : ""}>${escapeHtml(proj)}</option>`).join("");
+      }
+    }
+
+    function renderCategoryOptions() {
+      const catSet = new Set();
+      masterInventory.forEach((item) => {
+        const c = String(item.category || "").trim();
+        if (c && c !== "-" && c.toLowerCase() !== "general") {
+          catSet.add(c);
+        }
+      });
+
+      const sortedCategories = Array.from(catSet).sort((a, b) =>
+        a.localeCompare(b, "id", { sensitivity: "base" })
+      );
+
+      const datalistEl = document.getElementById("cat-suggestions");
+      if (datalistEl) {
+        datalistEl.innerHTML = sortedCategories
+          .map((cat) => `<option value="${escapeHtml(cat)}">`)
+          .join("");
+      }
+    }
+
+    function openProjectModal() {
+      document.getElementById("new-project-name").value = "";
+      document.getElementById("modal-new-project").classList.remove("hidden");
+      setTimeout(() => document.getElementById("new-project-name").focus(), 50);
+    }
+    function closeProjectModal() { document.getElementById("modal-new-project").classList.add("hidden"); }
+
+    function handleCreateNewProject(e) {
+      e.preventDefault();
+      const rawName = document.getElementById("new-project-name").value.trim();
+      if (!rawName) return;
+      const btn = document.getElementById("btn-save-project");
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+
+      apiPost("addNewProject", rawName)
+        .then((res) => {
+          btn.disabled = false; btn.textContent = "Simpan & Pilih Project";
+          if (!res.success) throw new Error(res.message);
+          if (!projectList.some(p => p.toLowerCase() === res.project.toLowerCase())) projectList.push(res.project);
+          renderProjectOptions(res.project);
+          closeProjectModal();
+          showToast(res.existed ? `Project "${res.project}" sudah ada & dipilih.` : `Project "${res.project}" tersimpan!`, "success");
+        })
+        .catch((err) => {
+          btn.disabled = false; btn.textContent = "Simpan & Pilih Project";
+          showToast("Gagal menyimpan project: " + err.message, "error");
+        });
+    }
+
+    // VENDOR
+    function normalizeVendorKey(str) {
+      return String(str || "").toLowerCase().replace(/^(pt|cv|ud|fa)\.?\s+/i, "").replace(/[^a-z0-9]/g, "");
+    }
+
+    function openVendorDropdown() {
+      document.querySelectorAll(".item-dropdown-menu").forEach((el) => {
+        if (el.id !== "vendor-dropdown-menu") el.classList.add("hidden");
+      });
+      filterVendorDropdown(document.getElementById("vendor-search-input").value);
+    }
+
+    function filterVendorDropdown(query) {
+      const menuEl = document.getElementById("vendor-dropdown-menu");
+      const clearBtn = document.getElementById("btn-clear-vendor");
+      const hintEl = document.getElementById("vendor-selected-hint");
+
+      if (selectedVendorName && query !== selectedVendorName) {
+        selectedVendorName = "";
+        hintEl.classList.add("hidden");
+      }
+      clearBtn.classList.toggle("hidden", !query);
+
+      const sortedVendors = [...vendorDatabase].sort((a, b) => a.name.localeCompare(b.name, "id", { sensitivity: "base" }));
+      const q = (query || "").toLowerCase().trim();
+      const qCompact = normalizeVendorKey(query);
+
+      const filtered = sortedVendors.filter((v) => {
+        if (!q) return true;
+        return v.name.toLowerCase().includes(q) || (v.category && v.category.toLowerCase().includes(q)) || (qCompact && normalizeVendorKey(v.name).includes(qCompact));
+      });
+
+      if (filtered.length === 0) {
+        menuEl.innerHTML = `
+          <div style="padding:14px;text-align:center;">
+            <p style="font-size:12px;color:#64748b;margin-bottom:8px;">Vendor "<strong>${escapeHtml(query)}</strong>" belum terdaftar.</p>
+            <button type="button" onclick="openVendorModal('${escapeHtml(query).replace(/'/g, "\\'")}')" class="btn-mini btn-mini-emerald" style="padding:7px 12px;">
+              + Daftarkan "${escapeHtml(query)}"
+            </button>
+          </div>`;
+      } else {
+        menuEl.innerHTML = filtered.map((v) => `
+          <button type="button" onclick="selectVendorFromDb('${escapeHtml(v.name).replace(/'/g, "\\'")}')" class="dropdown-item">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${escapeHtml(v.name)}</div>
+              <div style="font-size:11px;color:#64748b;">${escapeHtml(v.category || "Registered Supplier")}</div>
+            </div>
+            <span class="mono" style="font-size:10px;font-weight:700;background:#f1f5f9;padding:2px 6px;border-radius:4px;">${escapeHtml(v.id)}</span>
+          </button>`).join("") +
+          `<div style="padding:8px;text-align:center;background:#f8fafc;">
+            <button type="button" onclick="openVendorModal('${escapeHtml(query).replace(/'/g, "\\'")}')" style="background:none;border:none;color:#047857;font-size:11px;font-weight:800;cursor:pointer;">
+              + Tambah Vendor Baru
+            </button>
+          </div>`;
+      }
+      menuEl.classList.remove("hidden");
+    }
+
+    function selectVendorFromDb(vendorName) {
+      selectedVendorName = vendorName;
+      document.getElementById("vendor-search-input").value = vendorName;
+      document.getElementById("btn-clear-vendor").classList.remove("hidden");
+      document.getElementById("vendor-selected-hint").classList.remove("hidden");
+      document.getElementById("vendor-dropdown-menu").classList.add("hidden");
+    }
+
+    function clearSelectedVendor() {
+      selectedVendorName = "";
+      const inp = document.getElementById("vendor-search-input");
+      inp.value = "";
+      document.getElementById("btn-clear-vendor").classList.add("hidden");
+      document.getElementById("vendor-selected-hint").classList.add("hidden");
+      inp.focus();
+      openVendorDropdown();
+    }
+
+    function openVendorModal(prefill = "") {
+      document.getElementById("new-vendor-name").value = prefill;
+      document.getElementById("new-vendor-category").value = "";
+      document.getElementById("modal-new-vendor").classList.remove("hidden");
+      document.getElementById("vendor-dropdown-menu").classList.add("hidden");
+      setTimeout(() => document.getElementById("new-vendor-name").focus(), 50);
+    }
+    function closeVendorModal() { document.getElementById("modal-new-vendor").classList.add("hidden"); }
+
+    function handleCreateNewVendor(e) {
+      e.preventDefault();
+      const rawName = document.getElementById("new-vendor-name").value.trim().replace(/\s+/g, " ");
+      const category = document.getElementById("new-vendor-category").value.trim() || "General Supplier";
+      if (!rawName) return;
+
+      const btn = document.getElementById("btn-save-vendor");
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+
+      apiPost("addNewVendor", { name: rawName, category: category })
+        .then((res) => {
+          btn.disabled = false; btn.textContent = "Simpan & Pilih Vendor";
+          if (!res.success) throw new Error(res.message);
+          if (!vendorDatabase.some(v => v.name.toLowerCase() === res.vendor.name.toLowerCase())) {
+            vendorDatabase.push(res.vendor);
+          }
+          selectVendorFromDb(res.vendor.name);
+          closeVendorModal();
+          showToast(res.existed ? `Vendor serupa "${res.vendor.name}" sudah ada & dipilih!` : `Vendor "${res.vendor.name}" tersimpan!`, res.existed ? "warning" : "success");
+        })
+        .catch((err) => {
+          btn.disabled = false; btn.textContent = "Simpan & Pilih Vendor";
+          showToast("Gagal mendaftarkan vendor: " + err.message, "error");
+        });
+    }
+
+    // TABS & MUTASI
+    function switchTab(tabName) {
+      ["input", "master", "riwayat"].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== tabName);
+        document.getElementById(`desk-tab-${v}`).classList.toggle("active", v === tabName);
+        document.getElementById(`mob-tab-${v}`).classList.toggle("active", v === tabName);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function setMutasiType(type) {
+      currentMutasiType = type;
+      ["MASUK", "KELUAR", "RETUR", "ADJUSTMENT"].forEach((t) => {
+        const btn = document.getElementById(`btn-mutasi-${t}`);
+        btn.className = "mutasi-btn" + (t === type ? ` active-${t}` : "");
+      });
+
+      const headerBox = document.getElementById("header-info-box");
+      const headerTitle = document.getElementById("header-box-title");
+      const masukFields = document.getElementById("header-masuk-fields");
+      const keluarFields = document.getElementById("header-keluar-fields");
+      const labelRequester = document.getElementById("label-requester");
+
+      if (type === "MASUK") {
+        headerBox.className = "header-box";
+        headerTitle.style.color = "#065f46";
+        headerTitle.textContent = "2. INFORMASI PO & SUPPLIER (BERLAKU UNTUK SEMUA ITEM DI BAWAH)";
+        masukFields.classList.remove("hidden");
+        keluarFields.classList.add("hidden");
+        document.getElementById("input-po").required = true;
+        document.getElementById("vendor-search-input").required = true;
+        document.getElementById("input-requester").required = false;
+      } else {
+        const isKeluar = type === "KELUAR";
+        headerBox.className = "header-box " + (isKeluar ? "mode-keluar" : "mode-other");
+        headerTitle.style.color = isKeluar ? "#78350f" : "#1e293b";
+        headerTitle.textContent = isKeluar
+          ? "2. INFORMASI PENGAMBILAN BARANG (BERLAKU UNTUK SEMUA ITEM)"
+          : `2. INFORMASI ${type} BARANG (BERLAKU UNTUK SEMUA ITEM)`;
+        labelRequester.innerHTML = isKeluar
+          ? `Diminta Oleh / Pengambil Barang <span class="req">*</span>`
+          : `PIC / Petugas ${type} <span class="req">*</span>`;
+        masukFields.classList.add("hidden");
+        keluarFields.classList.remove("hidden");
+        document.getElementById("input-po").required = false;
+        document.getElementById("vendor-search-input").required = false;
+        document.getElementById("input-requester").required = true;
+      }
+      renderItemRows();
+    }
+
+    // MULTI-ITEM REPEATER
+    function addItemRow(shouldScroll = true) {
+      rowCounter++;
+      itemRows.push({
+        rowId: rowCounter,
+        code: null,
+        searchQuery: "",
+        qty: currentMutasiType === "ADJUSTMENT" ? 0 : 1,
+        price: "",
+        notes: ""
+      });
+      renderItemRows();
+      if (shouldScroll) {
+        setTimeout(() => {
+          const container = document.getElementById("items-repeater-container");
+          if (container && container.lastElementChild) {
+            container.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }, 40);
+      }
+    }
+
+    function removeItemRow(rowId) {
+      if (itemRows.length <= 1) return;
+      itemRows = itemRows.filter((r) => r.rowId !== rowId);
+      renderItemRows();
+    }
+
+    function renderItemRows() {
+      const container = document.getElementById("items-repeater-container");
+      const isMasuk = currentMutasiType === "MASUK";
+      const isAdjustment = currentMutasiType === "ADJUSTMENT";
+
+      container.innerHTML = itemRows.map((row, index) => {
+        const selectedItem = row.code ? masterInventory.find((i) => i.code === row.code) : null;
+        const uomLabel = selectedItem ? selectedItem.uom : "pcs";
+        const stockStatus = selectedItem ? getStockStatus(selectedItem) : null;
+        const isOverStockOut = selectedItem && currentMutasiType === "KELUAR" && row.qty > selectedItem.stock;
+
+        const notesPlaceholder = isMasuk
+          ? "Catatan / spesifikasi aktual jika berbeda dengan request PO..."
+          : isAdjustment ? "Contoh: Hasil Stock Opname Akhir Bulan..." : "Contoh: Unit ISPD-04 / Penggantian rutin";
+
+        const qtyLabelText = isAdjustment
+          ? `Stok Fisik Aktual (Opname) <span class="req">*</span>`
+          : `Qty & Satuan (UoM Master) <span class="req">*</span>`;
+
+        let adjustmentDiffBadge = "";
+        if (isAdjustment && selectedItem) {
+          const actualQty = parseFloat(row.qty) || 0;
+          const diff = actualQty - selectedItem.stock;
+          const diffText = diff > 0 ? `+${diff}` : `${diff}`;
+          adjustmentDiffBadge = `
+            <div class="mono" style="font-size:11px;font-weight:700;margin-top:5px;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:7px;padding:4px 8px;">
+              Sistem: ${selectedItem.stock} ${uomLabel} ➔ Aktual: ${actualQty} ${uomLabel} (Selisih: ${diffText})
+            </div>`;
+        }
+
+        const formattedPriceDisplay = formatThousandsDots(row.price);
+        const numericPrice = Number(row.price) || 0;
+        const subtotalLine = numericPrice > 0 && row.qty > 0
+          ? `Satuan: ${formatRupiah(numericPrice)} • Subtotal: ${formatRupiah(numericPrice * row.qty)}`
+          : `Ketik angka saja, titik ribuan otomatis muncul`;
+
+        return `
+          <div class="item-card">
+            <div class="item-card-top">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="item-num-badge">Item #${index + 1}</span>
+                ${selectedItem
+                  ? `<span class="stock-pill ${stockStatus.cls}">Stok: ${selectedItem.stock} ${escapeHtml(selectedItem.uom)} (${stockStatus.label})</span>`
+                  : `<span style="font-size:11px;color:#94a3b8;font-weight:600;">Belum dipilih</span>`}
+              </div>
+              ${itemRows.length > 1
+                ? `<button type="button" onclick="removeItemRow(${row.rowId})" style="background:none;border:none;color:#e11d48;font-size:12px;font-weight:800;cursor:pointer;">Hapus</button>`
+                : ``}
+            </div>
+
+            <div class="combobox-wrap" style="margin-bottom:8px;">
+              <label class="field-label">Pilih Spare Part / Item (Master Data) <span class="req">*</span></label>
+              <div style="position:relative;">
+                <span class="icon-left">🔍</span>
+                <input type="text" id="row-search-${row.rowId}" value="${escapeHtml(row.searchQuery)}" autocomplete="off"
+                  placeholder="Ketik Kode, Part Name, atau Serial Number..."
+                  onfocus="openRowDropdown(${row.rowId})"
+                  oninput="filterRowDropdown(${row.rowId}, this.value)"
+                  class="input input-icon-left" />
+                ${row.searchQuery ? `<button type="button" onclick="clearRowSelection(${row.rowId})" class="btn-clear">×</button>` : ``}
+              </div>
+              <div id="row-dropdown-${row.rowId}" class="dropdown-menu item-dropdown-menu hidden"></div>
+            </div>
+
+            ${selectedItem
+              ? `<div class="info-strip">
+                  <span><strong>${escapeHtml(selectedItem.category)}</strong>${selectedItem.sn ? ` • SN: <span class="mono">${escapeHtml(selectedItem.sn)}</span>` : ``}</span>
+                  <span>Vendor: <strong>${escapeHtml(selectedItem.lastSupplier || '-')}</strong> (${escapeHtml(selectedItem.lastPo || '-')}) • <strong class="mono" style="color:#047857;">${formatRupiah(selectedItem.lastPrice)}</strong></span>
+                </div>`
+              : ``}
+
+            <div class="${isMasuk ? 'grid-2' : ''}" style="margin-top:8px;">
+              <div>
+                <label class="field-label">${qtyLabelText}</label>
+                <div class="qty-row">
+                  <button type="button" onclick="adjustRowQty(${row.rowId}, -1)" class="qty-btn">-</button>
+                  <div class="qty-input-wrap">
+                    <input type="number" min="${isAdjustment ? '0' : '0.01'}" step="any" value="${row.qty}"
+                      oninput="updateRowField(${row.rowId}, 'qty', this.value === '' ? '' : parseFloat(this.value))"
+                      class="qty-input" />
+                    <span class="uom-tag">${escapeHtml(uomLabel)}</span>
+                  </div>
+                  <button type="button" onclick="adjustRowQty(${row.rowId}, 1)" class="qty-btn">+</button>
+                </div>
+                ${adjustmentDiffBadge}
+                ${isOverStockOut ? `<p style="font-size:11px;color:#e11d48;font-weight:800;margin-top:4px;">⚠ Melebihi stok tersedia (${selectedItem.stock} ${escapeHtml(selectedItem.uom)})!</p>` : ``}
+              </div>
+
+              ${isMasuk
+                ? `<div>
+                    <label class="field-label" style="color:#065f46;">Harga Satuan PO (Rp) <span class="req">*</span></label>
+                    <div style="position:relative;">
+                      <span class="mono" style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:#047857;">Rp</span>
+                      <input type="text" inputmode="numeric" id="price-input-${row.rowId}" value="${formattedPriceDisplay}"
+                        placeholder="Contoh: 4.000.000" oninput="handleRowPriceInput(${row.rowId}, this)"
+                        class="input mono" style="padding-left:34px;border-color:#6ee7b7;" />
+                    </div>
+                    <div id="price-hint-${row.rowId}" class="mono" style="font-size:11px;font-weight:600;color:#047857;margin-top:4px;">${subtotalLine}</div>
+                  </div>`
+                : ``}
+            </div>
+
+            <div style="margin-top:10px;">
+              <label class="field-label">${isMasuk ? 'Keterangan / Catatan Perbedaan Item PO' : 'Keterangan / Unit Pompa'}</label>
+              <input type="text" value="${escapeHtml(row.notes)}" placeholder="${notesPlaceholder}"
+                oninput="updateRowField(${row.rowId}, 'notes', this.value)" class="input" />
+            </div>
+          </div>`;
+      }).join("");
+
+      document.getElementById("submit-btn-label").textContent = `Simpan Transaksi (${itemRows.length} Item)`;
+    }
+
+    function updateRowField(rowId, field, value) {
+      const row = itemRows.find((r) => r.rowId === rowId);
+      if (!row) return;
+      row[field] = value;
+      if (field === "qty") renderItemRows();
+    }
+
+    function handleRowPriceInput(rowId, inputEl) {
+      const row = itemRows.find((r) => r.rowId === rowId);
+      if (!row) return;
+      const rawDigits = inputEl.value.replace(/\D/g, "");
+      const numericVal = rawDigits ? parseInt(rawDigits, 10) : "";
+      row.price = numericVal;
+      inputEl.value = rawDigits ? Number(rawDigits).toLocaleString("id-ID") : "";
+
+      const hintEl = document.getElementById(`price-hint-${rowId}`);
+      if (hintEl) {
+        const selectedItem = row.code ? masterInventory.find((i) => i.code === row.code) : null;
+        const uomLabel = selectedItem ? selectedItem.uom : "pcs";
+        hintEl.textContent = (numericVal && numericVal > 0 && row.qty > 0)
+          ? `Satuan: ${formatRupiah(numericVal)} • Subtotal: ${formatRupiah(numericVal * row.qty)}`
+          : "Ketik angka saja, titik ribuan otomatis muncul";
+      }
+    }
+
+    function adjustRowQty(rowId, delta) {
+      const row = itemRows.find((r) => r.rowId === rowId);
+      if (!row) return;
+      const minAllowed = currentMutasiType === "ADJUSTMENT" ? 0 : 1;
+      row.qty = Math.max(minAllowed, (parseFloat(row.qty) || 0) + delta);
+      renderItemRows();
+    }
+
+    function openRowDropdown(rowId) {
+      document.querySelectorAll(".item-dropdown-menu").forEach((el) => {
+        if (el.id !== `row-dropdown-${rowId}`) el.classList.add("hidden");
+      });
+      const row = itemRows.find((r) => r.rowId === rowId);
+      filterRowDropdown(rowId, row ? row.searchQuery : "");
+    }
+
+    function filterRowDropdown(rowId, query) {
+      const row = itemRows.find((r) => r.rowId === rowId);
+      if (!row) return;
+      row.searchQuery = query;
+      const menuEl = document.getElementById(`row-dropdown-${rowId}`);
+      if (!menuEl) return;
+
+      const q = (query || "").toLowerCase().trim();
+      const filtered = masterInventory.filter((item) => {
+        const cleanQuery = q.replace(/^\[#\d+\]\s*/, "");
+        return String(item.code).includes(cleanQuery) || item.name.toLowerCase().includes(cleanQuery) || item.sn.toLowerCase().includes(cleanQuery) || item.category.toLowerCase().includes(cleanQuery);
+      });
+
+      if (filtered.length === 0) {
+        menuEl.innerHTML = `
+          <div style="padding:14px;text-align:center;">
+            <p style="font-size:12px;color:#64748b;margin-bottom:8px;">Item "<strong>${escapeHtml(query)}</strong>" tidak ditemukan di Master.</p>
+            <button type="button" onclick="openNewItemModal(${rowId}, '${escapeHtml(query).replace(/'/g, "\\'")}')" class="btn-mini btn-mini-dark" style="padding:7px 12px;">
+              + Daftarkan Item Baru
+            </button>
+          </div>`;
+      } else {
+        menuEl.innerHTML = filtered.slice(0, 35).map((item) => {
+          const st = getStockStatus(item);
+          return `
+            <button type="button" onclick="selectRowItem(${rowId}, ${item.code})" class="dropdown-item">
+              <div style="min-width:0;flex:1;">
+                <div>
+                  <span class="mono" style="font-size:11px;font-weight:800;background:#0f172a;color:#fbbf24;padding:1px 5px;border-radius:4px;">#${item.code}</span>
+                  <span style="font-size:11px;color:#64748b;">${escapeHtml(item.category)}</span>
+                </div>
+                <div style="font-size:13px;font-weight:700;margin-top:2px;">${escapeHtml(item.name)}</div>
+                <div class="mono" style="font-size:10px;color:#64748b;">SN: ${escapeHtml(item.sn || '-')} • Vendor: ${escapeHtml(item.lastSupplier || '-')}</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <span class="stock-pill ${st.cls}">${item.stock} ${escapeHtml(item.uom)}</span>
+                <div class="mono" style="font-size:10px;color:#64748b;margin-top:3px;">${formatRupiah(item.lastPrice)}</div>
+              </div>
+            </button>`;
+        }).join("");
+      }
+      menuEl.classList.remove("hidden");
+    }
+
+    function selectRowItem(rowId, code) {
+      const row = itemRows.find((r) => r.rowId === rowId);
+      const item = masterInventory.find((i) => i.code === code);
+      if (!row || !item) return;
+      row.code = item.code;
+      row.searchQuery = `[#${item.code}] ${item.name}`;
+      if (currentMutasiType === "ADJUSTMENT") row.qty = item.stock;
+      if (item.lastPrice > 0 && !row.price) row.price = item.lastPrice;
+      renderItemRows();
+    }
+
+    function clearRowSelection(rowId) {
+      const row = itemRows.find((r) => r.rowId === rowId);
+      if (!row) return;
+      row.code = null; row.searchQuery = ""; row.price = "";
+      renderItemRows();
+      setTimeout(() => {
+        const inp = document.getElementById(`row-search-${rowId}`);
+        if (inp) { inp.focus(); openRowDropdown(rowId); }
+      }, 30);
+    }
+
+    // NEW ITEM MODAL
+    function openNewItemModal(targetRowId = null, prefillName = "") {
+      activeTargetRowForNewItem = targetRowId;
+      const maxCode = masterInventory.reduce((max, item) => Math.max(max, item.code), 0);
+      document.getElementById("new-code").value = maxCode + 1;
+      document.getElementById("new-name").value = prefillName;
+      document.getElementById("new-category").value = "";
+      document.getElementById("new-sn").value = "";
+      document.getElementById("new-stok-awal").value = 0;
+      document.getElementById("new-stok-min").value = 1;
+      document.getElementById("new-stok-max").value = 5;
+      document.querySelectorAll(".item-dropdown-menu").forEach((el) => el.classList.add("hidden"));
+      document.getElementById("modal-new-item").classList.remove("hidden");
+    }
+    function closeNewItemModal() { document.getElementById("modal-new-item").classList.add("hidden"); }
+
+    function handleCreateNewItem(e) {
+      e.preventDefault();
+      const name = document.getElementById("new-name").value.trim();
+      const category = document.getElementById("new-category").value.trim() || "General";
+      const sn = document.getElementById("new-sn").value.trim() || "-";
+      const uom = document.getElementById("new-uom").value;
+      const stock = parseFloat(document.getElementById("new-stok-awal").value) || 0;
+      const min = parseFloat(document.getElementById("new-stok-min").value) || 0;
+      const max = parseFloat(document.getElementById("new-stok-max").value) || 1;
+      if (!name) return;
+
+      const btn = document.getElementById("btn-save-new-item");
+      btn.disabled = true; btn.textContent = "Menyimpan...";
+
+      apiPost("addNewMasterItem", { name, category, sn, uom, stock, min, max })
+        .then((res) => {
+          btn.disabled = false; btn.textContent = "Simpan & Pilih Item";
+          if (!res.success) throw new Error(res.message);
+          masterInventory.unshift(res.item);
+          closeNewItemModal();
+          let targetRow = activeTargetRowForNewItem
+            ? itemRows.find((r) => r.rowId === activeTargetRowForNewItem)
+            : itemRows.find((r) => !r.code);
+          if (!targetRow) { addItemRow(false); targetRow = itemRows[itemRows.length - 1]; }
+          selectRowItem(targetRow.rowId, res.item.code);
+          renderCategoryOptions();
+          updateBadgesAndKPIs();
+          renderMasterInventory();
+          showToast(`Item #${res.item.code} "${name}" tersimpan ke Google Sheets!`, "success");
+        })
+        .catch((err) => {
+          btn.disabled = false; btn.textContent = "Simpan & Pilih Item";
+          showToast("Gagal menyimpan item baru: " + err.message, "error");
+        });
+    }
+
+    // SUBMIT MULTI-ITEM
+    function handleStockSubmit(e) {
+      e.preventDefault();
+      const date = document.getElementById("input-tanggal").value;
+      const project = document.getElementById("input-project").value;
+      let poVal = "-", supplierVal = "-", requesterVal = "-";
+
+      if (currentMutasiType === "MASUK") {
+        poVal = document.getElementById("input-po").value.trim();
+        const rawVendorInput = document.getElementById("vendor-search-input").value.trim();
+        const matchedVendor = vendorDatabase.find((v) => v.name.toLowerCase() === rawVendorInput.toLowerCase());
+        if (!poVal) { showToast("Nomor PO wajib diisi untuk mutasi MASUK!", "error"); return; }
+        if (!matchedVendor) {
+          showToast("Pilih Supplier / Vendor dari database (atau klik + Vendor)!", "error");
+          document.getElementById("vendor-search-input").focus();
+          openVendorDropdown();
+          return;
+        }
+        supplierVal = matchedVendor.name;
+      } else {
+        requesterVal = document.getElementById("input-requester").value.trim();
+        if (!requesterVal) { showToast("Nama pengambil barang / PIC wajib diisi!", "error"); return; }
+      }
+
+      const itemsPayload = [];
+      for (let i = 0; i < itemRows.length; i++) {
+        const r = itemRows[i];
+        if (!r.code) { showToast(`Item #${i + 1} belum dipilih dari Master Data!`, "error"); return; }
+        const isInvalidQty = currentMutasiType === "ADJUSTMENT"
+          ? (r.qty === "" || r.qty === null || isNaN(r.qty) || Number(r.qty) < 0)
+          : (!r.qty || Number(r.qty) <= 0);
+        if (isInvalidQty) { showToast(`Qty pada Item #${i + 1} tidak valid!`, "error"); return; }
+        const item = masterInventory.find((m) => m.code === r.code);
+        if (currentMutasiType === "KELUAR" && Number(r.qty) > item.stock) {
+          showToast(`Stok "${item.name}" tidak cukup (Tersedia: ${item.stock} ${item.uom})!`, "error");
+          return;
+        }
+        if (currentMutasiType === "MASUK" && (!r.price || Number(r.price) <= 0)) {
+          showToast(`Harga Satuan PO pada Item #${i + 1} wajib diisi!`, "error");
+          return;
+        }
+        itemsPayload.push({
+          code: item.code, itemName: item.name, uom: item.uom,
+          qty: Number(r.qty), price: currentMutasiType === "MASUK" ? Number(r.price) : 0,
+          notes: r.notes.trim() || "-"
+        });
+      }
+
+      const payload = { date, type: currentMutasiType, project, po: poVal, supplier: supplierVal, requester: requesterVal, items: itemsPayload };
+      const submitBtn = document.getElementById("btn-submit-transaksi");
+      const labelEl = document.getElementById("submit-btn-label");
+      submitBtn.disabled = true;
+      labelEl.textContent = "Menyimpan ke Google Sheets...";
+
+      apiPost("submitStockBatch", payload)
+        .then((res) => {
+          submitBtn.disabled = false;
+          if (!res.success) throw new Error(res.message);
+          resetFormAfterSubmit();
+          loadDataFromServer(false);
+          showToast(`${itemsPayload.length} item ${currentMutasiType} berhasil tersimpan ke Google Sheets!`, "success");
+        })
+        .catch(() => {
+          submitBtn.disabled = false;
+          saveToOfflineQueue(payload);
+          resetFormAfterSubmit();
+          showToast("Sinyal terputus: Transaksi disimpan ke Antrean Offline HP!", "warning");
+        });
+    }
+
+    function resetFormAfterSubmit() {
+      document.getElementById("input-po").value = "";
+      selectedVendorName = "";
+      document.getElementById("vendor-search-input").value = "";
+      document.getElementById("btn-clear-vendor").classList.add("hidden");
+      document.getElementById("vendor-selected-hint").classList.add("hidden");
+      document.getElementById("input-requester").value = "";
+      itemRows = [];
+      addItemRow(false);
+    }
+
+    // OFFLINE QUEUE
+    function getOfflineQueue() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || "[]"); } catch (e) { return []; }
+    }
+    function saveToOfflineQueue(payload) {
+      const q = getOfflineQueue(); q.push(payload);
+      localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(q));
+      updateNetworkStatusUI();
+    }
+    function updateNetworkStatusUI() {
+      const count = getOfflineQueue().length;
+      const isOnline = navigator.onLine;
+      const btn = document.getElementById("btn-offline-status");
+      const banner = document.getElementById("offline-banner");
+      if (!isOnline || count > 0) {
+        btn.className = "pill-status pill-offline";
+        document.getElementById("network-label").textContent = `${isOnline ? 'Sync' : 'Offline'} • Queue (${count})`;
+        banner.classList.remove("hidden");
+      } else {
+        btn.className = "pill-status pill-net";
+        document.getElementById("network-label").textContent = "Online • Queue (0)";
+        banner.classList.add("hidden");
+      }
+    }
+    function syncOfflineQueue() {
+      const queue = getOfflineQueue();
+      if (queue.length === 0) { updateNetworkStatusUI(); return; }
+      if (!navigator.onLine) { showToast("HP masih offline, menunggu sinyal...", "warning"); return; }
+
+      apiPost("submitStockBatch", queue[0])
+        .then((res) => {
+          if (!res.success) throw new Error(res.message);
+          const updated = getOfflineQueue(); updated.shift();
+          localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(updated));
+          updateNetworkStatusUI();
+          if (updated.length > 0) syncOfflineQueue();
+          else { loadDataFromServer(false); showToast("Semua antrean offline terkirim ke Google Sheets!", "success"); }
+        })
+        .catch(() => updateNetworkStatusUI());
+    }
+
+    // RENDER MASTER & RIWAYAT
+    function setMasterFilter(status) {
+      masterFilterStatus = status;
+      document.querySelectorAll(".master-filter-pill").forEach((pill) => {
+        pill.classList.toggle("active", pill.id === `filter-pill-${status}`);
+      });
+      renderMasterInventory();
+    }
+
+    function renderMasterInventory() {
+      const q = (document.getElementById("master-search-input").value || "").toLowerCase().trim();
+      const container = document.getElementById("master-list-container");
+
+      const filtered = masterInventory.filter((item) => {
+        const st = getStockStatus(item).label;
+        const matchStatus = masterFilterStatus === "ALL" || st === masterFilterStatus;
+        const matchQuery = !q || String(item.code).includes(q) || item.name.toLowerCase().includes(q) || item.sn.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || (item.lastSupplier && item.lastSupplier.toLowerCase().includes(q)) || (item.lastPo && item.lastPo.toLowerCase().includes(q));
+        return matchStatus && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center;color:#64748b;">Tidak ada item yang cocok.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.slice(0, 80).map((item) => {
+        const st = getStockStatus(item);
+        const totalValue = item.stock * (item.lastPrice || 0);
+        return `
+          <div class="card" style="margin-bottom:0;padding:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <span class="mono" style="font-size:11px;font-weight:800;background:#0f172a;color:#fbbf24;padding:2px 7px;border-radius:6px;">#${item.code}</span>
+                <span style="font-size:11px;background:#f1f5f9;color:#475569;padding:2px 7px;border-radius:6px;">${escapeHtml(item.category)}</span>
+              </div>
+              <span class="stock-pill ${st.cls}">${st.label}</span>
+            </div>
+            <div style="font-size:14px;font-weight:800;margin-top:8px;">${escapeHtml(item.name)}</div>
+            <div class="mono" style="font-size:11px;color:#64748b;margin-top:2px;">SN: ${escapeHtml(item.sn || '-')} • Min: ${item.min} • Max: ${item.max}</div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9;">
+              <div>
+                <div style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;">Stok Aktual</div>
+                <div class="mono" style="font-size:17px;font-weight:800;">${item.stock} <span style="font-size:12px;color:#64748b;">${escapeHtml(item.uom)}</span></div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;">Harga PO Terakhir</div>
+                <div class="mono" style="font-size:13px;font-weight:800;color:#047857;">${formatRupiah(item.lastPrice)}</div>
+              </div>
+            </div>
+
+            <div class="info-strip" style="margin-top:8px;">
+              <span>Vendor: <strong>${escapeHtml(item.lastSupplier || '-')}</strong></span>
+              <span class="mono">PO: <strong>${escapeHtml(item.lastPo || '-')}</strong></span>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+              <span class="mono" style="font-size:11px;color:#64748b;">Nilai: <strong>${formatRupiah(totalValue)}</strong></span>
+              <button type="button" onclick="quickTransactItem(${item.code})" class="btn-mini" style="background:#fef3c7;color:#78350f;padding:6px 10px;">
+                ⇄ Transaksi
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function quickTransactItem(code) {
+      let targetRow = itemRows.find((r) => !r.code);
+      if (!targetRow) { addItemRow(false); targetRow = itemRows[itemRows.length - 1]; }
+      selectRowItem(targetRow.rowId, code);
+      switchTab("input");
+    }
+
+    function setRiwayatFilter(type) {
+      riwayatFilterType = type;
+      document.querySelectorAll(".riw-filter-pill").forEach((pill) => {
+        pill.classList.toggle("active", pill.id === `riw-pill-${type}`);
+      });
+      renderRiwayat();
+    }
+
+    function renderRiwayat() {
+      const container = document.getElementById("riwayat-list-container");
+      const searchQ = (document.getElementById("riwayat-search-input")?.value || "").toLowerCase().trim();
+      const projectFilter = document.getElementById("riwayat-project-filter")?.value || "ALL";
+
+      const filtered = stockTransactions.filter((t) => {
+        const matchType = riwayatFilterType === "ALL" || t.type === riwayatFilterType;
+        const matchProj = projectFilter === "ALL" || t.project === projectFilter;
+        const matchQuery = !searchQ || String(t.code).includes(searchQ) || t.itemName.toLowerCase().includes(searchQ) || (t.po && t.po.toLowerCase().includes(searchQ)) || (t.supplier && t.supplier.toLowerCase().includes(searchQ)) || (t.requester && t.requester.toLowerCase().includes(searchQ));
+        return matchType && matchProj && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="text-align:center;padding:24px;color:#94a3b8;font-size:12px;">Tidak ada transaksi yang sesuai filter.</div>`;
+        return;
+      }
+
+      const typeColors = { MASUK: "st-AMAN", KELUAR: "st-HABIS", RETUR: "st-OVER", ADJUSTMENT: "st-REORDER" };
+      container.innerHTML = filtered.map((t) => `
+        <div class="item-card" style="margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="stock-pill ${typeColors[t.type] || ''}">${escapeHtml(t.type)}</span>
+              <span class="mono" style="font-size:11px;font-weight:700;">${escapeHtml(t.date)}</span>
+              <span class="mono" style="font-size:11px;font-weight:800;color:#b45309;">#${t.code}</span>
+              <span style="font-size:10px;font-weight:800;background:#e2e8f0;padding:2px 6px;border-radius:4px;">${escapeHtml(t.project)}</span>
+            </div>
+            <span class="mono" style="font-size:13px;font-weight:800;color:${t.type === 'KELUAR' ? '#e11d48' : '#047857'};">
+              ${t.type === 'KELUAR' ? '-' : t.type === 'ADJUSTMENT' ? '=' : '+'}${t.qty} ${escapeHtml(t.uom)}
+            </span>
+          </div>
+          <div style="font-size:13px;font-weight:800;">${escapeHtml(t.itemName)}</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px;">
+            ${t.type === "MASUK"
+              ? `PO: <strong class="mono">${escapeHtml(t.po)}</strong> • Vendor: <strong>${escapeHtml(t.supplier)}</strong> • ${formatRupiah(t.price)}/${escapeHtml(t.uom)}`
+              : `Pengambil/PIC: <strong>${escapeHtml(t.requester)}</strong>`}
+            ${t.notes && t.notes !== "-" ? ` • Ket: <em>${escapeHtml(t.notes)}</em>` : ``}
+          </div>
+        </div>`).join("");
+    }
+
+    function updateBadgesAndKPIs() {
+      const total = masterInventory.length;
+      let aman = 0, reorder = 0, habis = 0;
+      masterInventory.forEach((item) => {
+        const st = getStockStatus(item).label;
+        if (st === "HABIS") habis++;
+        else if (st === "REORDER") reorder++;
+        else aman++;
+      });
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-aman").textContent = aman;
+      document.getElementById("kpi-reorder").textContent = reorder;
+      document.getElementById("kpi-habis").textContent = habis;
+      document.getElementById("desk-master-badge").textContent = total;
+      document.getElementById("mob-master-badge").textContent = total;
+      document.getElementById("desk-riwayat-badge").textContent = stockTransactions.length;
+      document.getElementById("mob-riwayat-badge").textContent = stockTransactions.length;
+    }
+
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = "0"; setTimeout(() => toast.remove(), 250); }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
