@@ -34,13 +34,17 @@
     /* SCROLL ALAMI DESKTOP & ANDROID: MULUS & AKTIF */
     html {
       width: 100%;
-      min-height: 100%;
-      overflow-x: hidden;
-      overflow-y: auto;
-      overscroll-behavior-y: contain;
-      -webkit-overflow-scrolling: touch;
+      overflow-x: clip;
     }
 
+    body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: clip;
+      font-family: var(--font-sans);
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
     @media (min-width: 768px) {
       html, body { padding-bottom: 32px; }
     }
