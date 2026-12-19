@@ -31,20 +31,14 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
-    /* SCROLL ALAMI ANDROID: MULUS & TIDAK MACET */
-    html, body {
+    /* SCROLL ALAMI DESKTOP & ANDROID: MULUS & AKTIF */
+    html {
       width: 100%;
       min-height: 100%;
       overflow-x: hidden;
       overflow-y: auto;
       overscroll-behavior-y: contain;
-      touch-action: pan-y;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 1.4;
-      padding-bottom: 84px;
+      -webkit-overflow-scrolling: touch;
     }
 
     @media (min-width: 768px) {
